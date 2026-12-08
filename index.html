@@ -1,55 +1,283 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Peta interaktif akses fasilitas publik Kota Medan (SDG 9 dan SDG 11) berbasis Leaflet.">
+<meta name="description" content="Peta interaktif akses fasilitas publik Kota Medan (SDG 9 dan SDG 11) berbasis Leaflet: cek seberapa dekat layanan dasar dari titik mana pun.">
 <title>Peta Akses Fasilitas Publik Kota Medan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 
 <style>
-*{box-sizing:border-box}
-html,body{height:100%;margin:0;font-family:"Segoe UI",system-ui,sans-serif;color:#172033}
-body{display:flex;flex-direction:column}
-header{background:#0b3c5d;color:#fff;padding:10px 14px}
-header h1{margin:0;font-size:1.05rem}
-header p{margin:2px 0 0;font-size:.8rem;color:#dbe9f4}
-#map{flex:1;min-height:0}
-#status{background:#eef3fa;border-top:1px solid #cbd5e1;padding:6px 14px;font-size:.8rem}
-button{font:inherit;cursor:pointer}
-:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
-.tools{background:#fff;padding:6px;border-radius:8px;box-shadow:0 1px 6px #0004;display:flex;flex-direction:column;gap:6px}
-.tools button{border:1px solid #94a3b8;background:#f8fafc;border-radius:6px;padding:7px 10px;font-size:.8rem;text-align:left}
-.tools button[aria-pressed="true"]{background:#0b3c5d;color:#fff;border-color:#0b3c5d}
-.legend{background:#fff;padding:8px 10px;border-radius:8px;box-shadow:0 1px 6px #0004;font-size:.78rem;line-height:1.7}
-.legend h2{margin:0 0 2px;font-size:.82rem}
-.pin{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;border:2px solid #fff;color:#fff;font:700 .72rem/1 sans-serif;box-shadow:0 1px 5px #0007}
-.legend .pin{display:inline-grid;vertical-align:middle;margin-right:6px;width:20px;height:20px;box-shadow:none}
-.zona-sw{display:inline-block;width:20px;height:14px;margin-right:6px;vertical-align:middle;background:#dc262633;border:2px solid #b91c1c;border-radius:50%}
-.leaflet-popup-content h3{margin:0 0 4px;font-size:.95rem}
-.leaflet-popup-content table{border-collapse:collapse;font-size:.8rem}
-.leaflet-popup-content td{padding:1px 6px 1px 0;vertical-align:top}
-@media(max-width:520px){
-header h1{font-size:.95rem}
-header p{display:none}
-.legend{font-size:.72rem;padding:6px 8px}
+:root{
+--kepala:#0b3c5d;--kepala-2:#125a87;--tinta:#172033;--redup:#5a6880;--garis:#e2e8f0;
+--latar:#f4f6f9;--kartu:#fff;--aksen:#f59e0b;--hijau:#15803d;--kuning:#b45309;--merah:#b91c1c;
+--sdg9:#fd6925;--sdg11:#fd9d24;--r:14px;--bayang:0 1px 2px #0f172a14,0 4px 16px #0f172a0f;
 }
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.55 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--latar);display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer;color:inherit}
+a{color:var(--kepala-2)}
+:focus-visible{outline:3px solid var(--aksen);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ---------- HEADER ---------- */
+.top{background:linear-gradient(120deg,var(--kepala),var(--kepala-2));color:#fff;padding:10px 18px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.logo{flex:none;width:38px;height:38px;border-radius:10px;background:#ffffff1f;display:grid;place-items:center}
+.brand h1{margin:0;font-size:1.02rem;font-weight:700;line-height:1.25}
+.brand p{margin:0;font-size:.78rem;color:#cfe3f3}
+.nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.nav a{color:#fff;text-decoration:none;font-size:.82rem;font-weight:600;padding:7px 12px;border-radius:999px;border:1px solid #ffffff40}
+.nav a[aria-current]{background:#fff;color:var(--kepala);border-color:#fff}
+.nav a:hover:not([aria-current]){background:#ffffff1a}
+.sdg{display:inline-flex;align-items:center;gap:4px;font-size:.72rem;font-weight:700;padding:5px 9px;border-radius:6px;color:#fff}
+.sdg9{background:var(--sdg9)}.sdg11{background:var(--sdg11);color:#3b1d00}
+
+/* ---------- LAYOUT ---------- */
+.app{flex:1;min-height:0;display:grid;grid-template-columns:390px 1fr}
+#panel{overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px;border-right:1px solid var(--garis);background:var(--latar)}
+#map{min-height:0;background:#dde5ee}
+.card{background:var(--kartu);border:1px solid var(--garis);border-radius:var(--r);padding:16px;box-shadow:var(--bayang)}
+.card h2{margin:0 0 6px;font-size:.98rem;font-weight:700}
+.kecil{font-size:.8rem;color:var(--redup)}
+
+/* hero */
+.hero{background:linear-gradient(150deg,#fff 40%,#eaf3fb);position:relative;overflow:hidden}
+.hero .eyebrow{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--kepala-2)}
+.hero h2{font-size:1.28rem;line-height:1.3;margin:4px 0 8px;font-weight:800}
+.hero p{margin:0 0 12px;font-size:.88rem;color:#3b4a63}
+.cta{display:flex;gap:8px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:7px;border-radius:10px;padding:9px 13px;font-size:.84rem;font-weight:600;border:1px solid var(--garis);background:#fff}
+.btn:hover{border-color:#94a3b8}
+.btn.utama{background:var(--kepala);color:#fff;border-color:var(--kepala)}
+.btn.utama:hover{background:var(--kepala-2)}
+.btn[aria-pressed="true"]{background:var(--aksen);border-color:var(--aksen);color:#1f1300}
+
+/* statistik */
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:#f8fafc;border:1px solid var(--garis);border-radius:12px;padding:10px 12px}
+.stat b{display:block;font-size:1.45rem;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+.stat span{font-size:.76rem;color:var(--redup);line-height:1.3;display:block}
+
+/* filter kategori */
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--garis);background:#fff;border-radius:999px;padding:5px 11px 5px 5px;font-size:.8rem;font-weight:600;transition:.15s}
+.chip .n{font-weight:700;color:var(--redup);font-size:.74rem}
+.chip[aria-pressed="false"]{opacity:.45;background:#f1f5f9}
+.chip[aria-pressed="false"] .pin{filter:grayscale(1)}
+
+/* pin */
+.pin{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:2px solid #fff;color:#fff;box-shadow:0 2px 6px #0006;flex:none}
+.pin.s{width:20px;height:20px;box-shadow:none;border-width:1.5px}
+.mk{transition:transform .15s}
+.mk:hover .pin,.mk.aktif .pin{transform:scale(1.25)}
+.leaflet-marker-icon:focus-visible{outline:none}
+.leaflet-marker-icon:focus-visible .pin{outline:3px solid var(--aksen);outline-offset:2px}
+
+/* analisis akses */
+.akses{border:2px solid var(--kepala-2)}
+.akses-head{display:flex;justify-content:space-between;align-items:start;gap:8px}
+.tutup{border:0;background:#f1f5f9;border-radius:8px;width:30px;height:30px;font-size:1.1rem;line-height:1}
+.skor{display:flex;gap:14px;align-items:center;margin:10px 0 12px}
+.cincin{--p:0;flex:none;width:74px;height:74px;border-radius:50%;display:grid;place-items:center;
+background:conic-gradient(var(--warna-skor,var(--hijau)) calc(var(--p)*1%),#e2e8f0 0)}
+.cincin b{width:58px;height:58px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.05rem;font-weight:800}
+.skor p{margin:0;font-size:.85rem}
+.akses ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.akses li button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--garis);background:#fff;border-radius:10px;padding:8px 10px}
+.akses li button:hover{background:#f8fafc}
+.akses li .isi{flex:1;min-width:0}
+.akses li .isi b{display:block;font-size:.8rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.akses li .isi span{font-size:.74rem;color:var(--redup)}
+.jarak{text-align:right;flex:none}
+.jarak b{display:block;font-size:.85rem;font-variant-numeric:tabular-nums}
+.lencana{display:inline-block;font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:999px}
+.l1{background:#dcfce7;color:#14532d}.l2{background:#e0f2fe;color:#0c4a6e}.l3{background:#fef3c7;color:#78350f}.l4{background:#fee2e2;color:#7f1d1d}
+
+/* daftar */
+.cari{position:relative;margin:8px 0 10px}
+.cari input{width:100%;font:inherit;font-size:.86rem;padding:9px 12px 9px 34px;border:1px solid var(--garis);border-radius:10px;background:#f8fafc}
+.cari input:focus{background:#fff}
+.cari svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+#daftar{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#daftar button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;border:1px solid transparent;background:#f8fafc;border-radius:10px;padding:8px 10px}
+#daftar button:hover{border-color:var(--garis);background:#fff}
+#daftar .isi{flex:1;min-width:0}
+#daftar b{display:block;font-size:.84rem;font-weight:600}
+#daftar span{font-size:.74rem;color:var(--redup)}
+#daftar .d{font-size:.74rem;font-weight:700;color:var(--kepala-2);white-space:nowrap}
+.kosong{font-size:.82rem;color:var(--redup);text-align:center;padding:10px}
+
+/* temuan */
+.batang{display:flex;flex-direction:column;gap:7px;margin:8px 0 12px}
+.batang div{display:grid;grid-template-columns:108px 1fr 18px;align-items:center;gap:8px;font-size:.78rem}
+.batang i{display:block;height:10px;border-radius:5px}
+.batang em{font-style:normal;font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.temuan ul{margin:0;padding-left:18px;font-size:.84rem}
+.temuan li{margin:5px 0}
+.catatan{font-size:.76rem;color:var(--redup);background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:8px 10px;margin:10px 0 0}
+
+/* footer panel */
+.kaki{font-size:.76rem;color:var(--redup);padding:0 4px 6px}
+.kaki p{margin:4px 0}
+
+/* status */
+#status{background:#fff;border-top:1px solid var(--garis);padding:7px 18px;font-size:.8rem;display:flex;align-items:center;gap:8px}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--hijau);flex:none}
+
+/* kontrol peta */
+.tools{background:#fff;padding:6px;border-radius:12px;box-shadow:0 2px 10px #0003;display:flex;flex-direction:column;gap:4px}
+.tools button{display:flex;align-items:center;gap:8px;border:0;background:transparent;border-radius:8px;padding:7px 10px;font-size:.8rem;font-weight:600;text-align:left}
+.tools button:hover{background:#f1f5f9}
+.tools button[aria-pressed="true"]{background:var(--aksen);color:#1f1300}
+.tools svg{flex:none}
+.legend{background:#fffffff2;padding:10px 12px;border-radius:12px;box-shadow:0 2px 10px #0003;font-size:.76rem;line-height:1.9}
+.legend h2{margin:0 0 2px;font-size:.8rem}
+.legend div{display:flex;align-items:center;gap:7px}
+.zona-sw{display:inline-block;width:20px;height:14px;background:#dc262633;border:2px solid #b91c1c;border-radius:50%;vertical-align:middle}
+.leaflet-control-layers{border-radius:12px!important;border:0!important;box-shadow:0 2px 10px #0003!important}
+.leaflet-control-layers-overlays label span{display:inline-flex;align-items:center;gap:5px}
+
+/* popup */
+.leaflet-popup-content-wrapper{border-radius:14px;padding:0;overflow:hidden}
+.leaflet-popup-content{margin:0;width:280px!important;font-family:inherit}
+.pp-head{padding:12px 14px;color:#fff;display:flex;gap:10px;align-items:center}
+.pp-head h3{margin:0;font-size:.95rem;line-height:1.25}
+.pp-head small{opacity:.9;font-size:.74rem}
+.pp-body{padding:10px 14px 12px;font-size:.8rem}
+.pp-body p{margin:0 0 8px}
+.pp-body dl{display:grid;grid-template-columns:76px 1fr;gap:3px 8px;margin:0 0 10px}
+.pp-body dt{color:var(--redup)}
+.pp-body dd{margin:0}
+.pp-sdg{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px}
+.pp-sdg span{background:#f1f5f9;border-radius:6px;padding:2px 7px;font-size:.7rem;font-weight:600}
+.pp-aksi{display:flex;gap:6px}
+.pp-aksi a,.pp-aksi button{flex:1;text-align:center;text-decoration:none;font-size:.76rem;font-weight:600;padding:7px 8px;border-radius:8px;border:1px solid var(--garis);background:#fff;color:var(--tinta)}
+.pp-aksi a.utama{background:var(--kepala);color:#fff;border-color:var(--kepala)}
+.leaflet-container a.leaflet-popup-close-button{color:#fff;top:6px;right:6px}
+.titik-asal{width:18px;height:18px;border-radius:50%;background:var(--aksen);border:3px solid #fff;box-shadow:0 0 0 6px #f59e0b55}
+
+/* ---------- RESPONSIF ---------- */
+@media(max-width:900px){
+body{height:auto;min-height:100%}
+html,body{height:auto}
+.app{display:flex;flex-direction:column}
+#map{height:62vh;min-height:360px;order:1}
+#panel{order:2;overflow:visible;border-right:0}
+.top{padding:10px 14px}
+}
+@media(max-width:520px){
+.brand p{display:none}
+.brand h1{font-size:.92rem}
+.legend{font-size:.7rem;padding:7px 9px;line-height:1.7}
+.tools button span{display:none}
+#panel{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 
 <body>
 
-<header>
+<header class="top">
+<div class="brand">
+<div class="logo" aria-hidden="true">
+<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
+</div>
+<div>
 <h1>Peta Akses Fasilitas Publik Kota Medan</h1>
-<p>Mendukung SDG 9 (Industri, Inovasi, dan Infrastruktur) dan SDG 11 (Kota dan Permukiman Berkelanjutan)</p>
-<p>Masalah spasial: sebaran fasilitas publik di Kota Medan belum mudah dilihat sehingga warga dan pemerintah sulit menilai akses layanan dasar.</p>
+<p>SIG Web untuk melihat sebaran dan jangkauan layanan dasar kota</p>
+</div>
+</div>
+<nav class="nav" aria-label="Navigasi utama">
+<span class="sdg sdg9" title="SDG 9: Industri, Inovasi, dan Infrastruktur">SDG 9</span>
+<span class="sdg sdg11" title="SDG 11: Kota dan Permukiman Berkelanjutan">SDG 11</span>
+<a href="index.html" aria-current="page">Peta</a>
+<a href="evaluasi.html">Evaluasi Data (Tahap 2)</a>
+</nav>
 </header>
+
+<main class="app">
+
+<aside id="panel" aria-label="Panel informasi dan analisis">
+
+<section class="card hero">
+<div class="eyebrow">Akses layanan dasar</div>
+<h2>Seberapa dekat fasilitas publik dari tempat Anda?</h2>
+<p>Sebaran rumah sakit, kampus, ruang publik, transportasi, dan situs budaya di Medan belum mudah dilihat dalam satu peta. Peta ini membantu warga dan pemerintah menilai jangkauan layanan dasar dari titik mana pun.</p>
+<div class="cta">
+<button type="button" class="btn utama" id="hLokasi">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+Cek dari lokasi saya</button>
+<button type="button" class="btn" id="hAkses" aria-pressed="false">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/></svg>
+Pilih titik di peta</button>
+</div>
+</section>
+
+<section class="card akses" id="akses" hidden aria-labelledby="aksesJudul">
+<div class="akses-head">
+<div>
+<h2 id="aksesJudul">Hasil analisis akses</h2>
+<div class="kecil" id="aksesAsal"></div>
+</div>
+<button type="button" class="tutup" id="tutupAkses" aria-label="Tutup hasil analisis">&times;</button>
+</div>
+<div class="skor">
+<div class="cincin" id="cincin"><b id="skorNilai">0/5</b></div>
+<p id="skorTeks"></p>
+</div>
+<ul id="aksesList"></ul>
+<p class="catatan">Jarak dihitung garis lurus dari titik yang dipilih ke fasilitas terdekat <em>yang terdata</em>, bukan rute jalan. Fasilitas lain yang tidak terdata mungkin lebih dekat.</p>
+</section>
+
+<section class="card" aria-labelledby="ringkasJudul">
+<h2 id="ringkasJudul">Ringkasan data</h2>
+<div class="stat" id="stat">
+<div><b>–</b><span>fasilitas terpetakan</span></div>
+<div><b>–</b><span>kategori layanan</span></div>
+<div><b>–</b><span>rumah sakit terdata</span></div>
+<div><b>–</b><span>fasilitas lain dalam 2 km dari RS</span></div>
+</div>
+<h2 style="margin-top:14px">Tampilkan kategori</h2>
+<div class="chips" id="chips" role="group" aria-label="Filter kategori fasilitas"></div>
+</section>
+
+<section class="card" aria-labelledby="daftarJudul">
+<h2 id="daftarJudul">Daftar fasilitas</h2>
+<div class="cari">
+<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+<label for="q" class="sr">Cari fasilitas</label>
+<input id="q" type="search" placeholder="Cari nama, alamat, atau kecamatan…" autocomplete="off">
+</div>
+<ul id="daftar"></ul>
+</section>
+
+<section class="card temuan" aria-labelledby="temuanJudul">
+<h2 id="temuanJudul">Apa yang ditunjukkan data?</h2>
+<div class="batang" id="batang"></div>
+<ul id="temuan"></ul>
+<p class="catatan" id="catatanData">Temuan ini menggambarkan dataset, belum kondisi seluruh Kota Medan (puskesmas dan klinik belum terdata). Zona 2 km adalah radius jarak, bukan waktu tempuh.</p>
+</section>
+
+<footer class="kaki">
+<p><b>Ingrid Theresia Sitanggang</b> · 241712080 · KOM B</p>
+<p>Proyek SIG Web Tahap 1 dan 2 · Dosen: Dr. Syahriol Sitorus, M.IT</p>
+<p>Basemap: Esri, OpenStreetMap contributors. Koordinat fasilitas dari sumber daring (diakses 8 Desember 2026), dirinci pada tiap popup.</p>
+</footer>
+
+</aside>
 
 <div id="map" role="application" aria-label="Peta interaktif fasilitas publik Kota Medan"></div>
 
+</main>
+
 <div id="status" role="status" aria-live="polite">
-Klik penanda untuk melihat informasi fasilitas. Gunakan kontrol di kanan atas untuk mengganti peta dasar dan lapisan.
+Memuat data fasilitas…
 </div>
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -59,100 +287,100 @@ Klik penanda untuk melihat informasi fasilitas. Gunakan kontrol di kanan atas un
 /* 1. KATEGORI FASILITAS */
 
 const KAT = {
-kes:{
-nama:'Kesehatan',
-warna:'#b91c1c',
-huruf:'K',
-sdg:'SDG 11 (akses layanan dasar)'
-},
-pend:{
-nama:'Pendidikan',
-warna:'#1d4ed8',
-huruf:'P',
-sdg:'SDG 9 dan SDG 11'
-},
-ruang:{
-nama:'Ruang Publik',
-warna:'#15803d',
-huruf:'R',
-sdg:'SDG 11 (ruang publik dan ruang hijau)'
-},
-trans:{
-nama:'Transportasi',
-warna:'#7e22ce',
-huruf:'T',
-sdg:'SDG 9 (infrastruktur) dan SDG 11'
-}
+kes:{nama:'Kesehatan',warna:'#b91c1c',sdg:['SDG 3','SDG 11'],sdgTeks:'SDG 11 (akses layanan dasar)'},
+pend:{nama:'Pendidikan',warna:'#1d4ed8',sdg:['SDG 4','SDG 9','SDG 11'],sdgTeks:'SDG 4, SDG 9, dan SDG 11'},
+ruang:{nama:'Ruang Publik',warna:'#15803d',sdg:['SDG 11.7'],sdgTeks:'SDG 11 (ruang publik dan ruang hijau)'},
+trans:{nama:'Transportasi',warna:'#7e22ce',sdg:['SDG 9.1','SDG 11.2'],sdgTeks:'SDG 9 (infrastruktur) dan SDG 11'},
+budaya:{nama:'Wisata dan Budaya',warna:'#92400e',sdg:['SDG 11.4'],sdgTeks:'SDG 11 (pelestarian warisan budaya)'}
 };
 
 /* 2. SIMBOL KATEGORI */
 
 const SIMBOL = {
 kes:'M6.5 2h3v4.5H14v3H9.5V14h-3V9.5H2v-3h4.5z',
-
 pend:'M8 2 1 5.5 8 9l5-2.5V11h1.5V5.5L8 2zM4 9.3v2.2C4 12.9 5.8 14 8 14s4-1.1 4-2.5V9.3L8 11.2 4 9.3z',
-
 ruang:'M8 1.5 3.5 8h2.2L3 12h4.2v2.5h1.6V12H13l-2.7-4h2.2L8 1.5z',
-
-trans:'M4 2h8a1.5 1.5 0 0 1 1.5 1.5V10a2.5 2.5 0 0 1-2.5 2.5l1 1.5h-1.6l-.8-1.2H6.4L5.6 14H4l1-1.5A2.5 2.5 0 0 1 2.5 10V3.5A1.5 1.5 0 0 1 4 2zm.5 2v3h7V4h-7zm1.2 5a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm4.6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z'
+trans:'M4 2h8a1.5 1.5 0 0 1 1.5 1.5V10a2.5 2.5 0 0 1-2.5 2.5l1 1.5h-1.6l-.8-1.2H6.4L5.6 14H4l1-1.5A2.5 2.5 0 0 1 2.5 10V3.5A1.5 1.5 0 0 1 4 2zm.5 2v3h7V4h-7zm1.2 5a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8zm4.6 0a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z',
+budaya:'M8 1.5 1.5 5v1.5h13V5L8 1.5zM3 7.5v4.5h2V7.5H3zm4 0v4.5h2V7.5H7zm4 0v4.5h2V7.5h-2zM1.5 13v1.5h13V13h-13z'
 };
 
 const ikon = (k,u) =>
 `<svg viewBox="0 0 16 16" width="${u}" height="${u}" fill="#fff" aria-hidden="true" focusable="false"><path d="${SIMBOL[k]}"/></svg>`;
 
+const pin = (k,kelas='',u=14) =>
+`<span class="pin ${kelas}" style="background:${KAT[k].warna}" aria-hidden="true">${ikon(k,u)}</span>`;
 
-/* 3. DATA CADANGAN */
+const esc = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const fmt = m => m>=1000 ? (m/1000).toFixed(m>=10000?1:2).replace('.',',')+' km' : Math.round(m)+' m';
+
+
+/* 3. DATA CADANGAN (dipakai jika GeoJSON gagal dimuat) */
 
 const DATA = [
-{n:'RSUP H. Adam Malik',k:'kes',lat:3.5167,lng:98.6100,ket:'Rumah sakit rujukan utama Sumatera Utara'},
-{n:'RS Santa Elisabeth Medan',k:'kes',lat:3.5755,lng:98.6712,ket:'Rumah sakit umum swasta'},
-{n:'RSUD Dr. Pirngadi Medan',k:'kes',lat:3.5800,lng:98.6867,ket:'Rumah sakit umum daerah Kota Medan'},
-
-{n:'Universitas Sumatera Utara',k:'pend',lat:3.5600,lng:98.6560,ket:'Perguruan tinggi negeri, kampus Padang Bulan'},
-{n:'Universitas Negeri Medan',k:'pend',lat:3.6182,lng:98.7142,ket:'Perguruan tinggi negeri, kampus Willem Iskandar'},
-{n:'UIN Sumatera Utara',k:'pend',lat:3.5960,lng:98.6740,ket:'Perguruan tinggi keagamaan negeri'},
-
-{n:'Lapangan Merdeka',k:'ruang',lat:3.5914,lng:98.6731,ket:'Ruang terbuka publik di pusat kota'},
-{n:'Istana Maimun',k:'ruang',lat:3.5750,lng:98.6839,ket:'Situs warisan budaya dan wisata'},
-{n:'Taman Ahmad Yani',k:'ruang',lat:3.5917,lng:98.6783,ket:'Taman kota'},
-
-{n:'Stasiun Kereta Api Medan',k:'trans',lat:3.5939,lng:98.6866,ket:'Simpul kereta api, termasuk layanan bandara'},
-{n:'Terminal Amplas',k:'trans',lat:3.5388,lng:98.7160,ket:'Terminal bus antarkota'},
-{n:'Bandara Kualanamu',k:'trans',lat:3.6422,lng:98.8853,ket:'Bandara internasional'}
+{"n": "RSUP H. Adam Malik", "k": "kes", "lat": 3.518414, "lng": 98.608638, "ket": "Rumah sakit rujukan utama Sumatera Utara", "alamat": "Jl. Bunga Lau No. 17, Kemenangan Tani, Medan Tuntungan", "kab": "Kota Medan", "sumber": "Wikipedia", "url": "https://id.wikipedia.org/wiki/Rumah_Sakit_Umum_Pusat_Haji_Adam_Malik"},
+{"n": "RS Santa Elisabeth Medan", "k": "kes", "lat": 3.575376, "lng": 98.676656, "ket": "Rumah sakit umum swasta", "alamat": "Jl. H. Misbah No. 7, Jati, Medan Maimun", "kab": "Kota Medan", "sumber": "Wikipedia", "url": "https://id.wikipedia.org/wiki/Rumah_Sakit_Santa_Elisabeth_Medan"},
+{"n": "RSUD Dr. Pirngadi Medan", "k": "kes", "lat": 3.59804, "lng": 98.688387, "ket": "Rumah sakit umum daerah Kota Medan", "alamat": "Jl. Prof. H. M. Yamin, SH No. 47, Perintis, Medan Timur", "kab": "Kota Medan", "sumber": "Medicastore", "url": "https://medicastore.com/faskes/detail?faskes=rumah-sakit-umum-daerah-dr-pirngadi-medan-Mjg0MDgwNDg%3D"},
+{"n": "Universitas Sumatera Utara", "k": "pend", "lat": 3.5617, "lng": 98.6563, "ket": "Perguruan tinggi negeri, kampus Padang Bulan", "alamat": "Kampus Padang Bulan, Medan Baru", "kab": "Kota Medan", "sumber": "Wikipedia (EN)", "url": "https://en.wikipedia.org/wiki/University_of_North_Sumatra"},
+{"n": "Universitas Negeri Medan", "k": "pend", "lat": 3.60733, "lng": 98.716801, "ket": "Perguruan tinggi negeri, kampus Willem Iskandar", "alamat": "Jl. Willem Iskandar Pasar V, Medan Estate, Percut Sei Tuan", "kab": "Kabupaten Deli Serdang", "sumber": "Referensi Data Kemendikdasmen", "url": "https://referensi.data.kemdikbud.go.id/pendidikan/npsn/001040"},
+{"n": "UIN Sumatera Utara (Kampus II)", "k": "pend", "lat": 3.605611, "lng": 98.72125, "ket": "Perguruan tinggi keagamaan negeri, kampus Medan Estate", "alamat": "Jl. William Iskandar Pasar V, Medan Estate, Percut Sei Tuan", "kab": "Kabupaten Deli Serdang", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q12486122"},
+{"n": "Lapangan Merdeka", "k": "ruang", "lat": 3.59039, "lng": 98.678615, "ket": "Ruang terbuka publik di pusat kota", "alamat": "Jl. Balai Kota, Kesawan, Medan Barat", "kab": "Kota Medan", "sumber": "Cagar Budaya Medan", "url": "https://cagarbudayamedan.com/sites/lapangan-merdeka"},
+{"n": "Istana Maimun", "k": "budaya", "lat": 3.575201, "lng": 98.683883, "ket": "Situs warisan budaya dan wisata", "alamat": "Jl. Brigjen Katamso, Aur, Medan Maimun", "kab": "Kota Medan", "sumber": "Wikipedia (EN)", "url": "https://en.wikipedia.org/wiki/Maimun_Palace"},
+{"n": "Taman Ahmad Yani", "k": "ruang", "lat": 3.576484, "lng": 98.676642, "ket": "Taman kota", "alamat": "Jl. Imam Bonjol, Medan Maimun", "kab": "Kota Medan", "sumber": "Wikipedia", "url": "https://id.wikipedia.org/wiki/Taman_Ahmad_Yani_(Medan)"},
+{"n": "Stasiun Kereta Api Medan", "k": "trans", "lat": 3.590878, "lng": 98.679742, "ket": "Simpul kereta api, termasuk layanan bandara", "alamat": "Jl. Stasiun Kereta Api, Kesawan, Medan Barat", "kab": "Kota Medan", "sumber": "Wikipedia", "url": "https://id.wikipedia.org/wiki/Stasiun_Medan"},
+{"n": "Terminal Amplas", "k": "trans", "lat": 3.539389, "lng": 98.7181, "ket": "Terminal bus antarkota", "alamat": "Jl. Panglima Denai, Medan Amplas", "kab": "Kota Medan", "sumber": "Wikipedia", "url": "https://id.wikipedia.org/wiki/Terminal_Amplas"},
+{"n": "Bandara Kualanamu", "k": "trans", "lat": 3.64222, "lng": 98.88528, "ket": "Bandara internasional", "alamat": "Kawasan Bandara Kualanamu", "kab": "Kabupaten Deli Serdang", "sumber": "Wikipedia (EN)", "url": "https://en.wikipedia.org/wiki/Kualanamu_International_Airport"},
+{"n": "RS Umum Royal Prima", "k": "kes", "lat": 3.598275, "lng": 98.654222, "ket": "Rumah sakit umum swasta", "alamat": "Jl. Ayahanda No. 68A, Sei Putih Tengah, Medan Petisah", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110241475"},
+{"n": "RS Universitas Sumatera Utara", "k": "kes", "lat": 3.568303, "lng": 98.65766, "ket": "Rumah sakit umum milik Universitas Sumatera Utara", "alamat": "Jl. Dr. Mansyur No. 66, Merdeka, Medan Baru", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110241495"},
+{"n": "Rumah Sakit Advent Medan", "k": "kes", "lat": 3.589543, "lng": 98.649845, "ket": "Rumah sakit umum swasta", "alamat": "Jl. Gatot Subroto Km 4, Sei Sikambing D, Medan Petisah", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q12509062"},
+{"n": "RS Bhayangkara Medan", "k": "kes", "lat": 3.574492, "lng": 98.657697, "ket": "Rumah sakit Kepolisian (Polri)", "alamat": "Jl. K.H. Wahid Hasyim No. 1, Merdeka, Medan Baru", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110241477"},
+{"n": "RS Umum Madani", "k": "kes", "lat": 3.575195, "lng": 98.703221, "ket": "Rumah sakit umum", "alamat": "Jl. Arief Rahman Hakim No. 168, Sukaramai I, Medan Area", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110241494"},
+{"n": "RS Umum Mitra Sejati", "k": "kes", "lat": 3.541164, "lng": 98.67994, "ket": "Rumah sakit umum", "alamat": "Jl. Jenderal Besar A.H. Nasution No. 7, Pangkalan Masyhur, Medan Johor", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110240055"},
+{"n": "RS Umum Sundari", "k": "kes", "lat": 3.595941, "lng": 98.609474, "ket": "Rumah sakit umum di sisi barat kota", "alamat": "Jl. T.B. Simatupang, Lalang, Medan Sunggal", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110239701"},
+{"n": "RS Ibu dan Anak Artha Mahinrus", "k": "kes", "lat": 3.616611, "lng": 98.69113, "ket": "Rumah sakit ibu dan anak", "alamat": "Jl. Rakyat No. 178, Tegal Rejo, Medan Perjuangan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q110240897"},
+{"n": "Politeknik Negeri Medan", "k": "pend", "lat": 3.56296, "lng": 98.655806, "ket": "Perguruan tinggi vokasi negeri", "alamat": "Jl. Almamater No. 1, Kampus USU, Medan Baru", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q12506031"},
+{"n": "Universitas Muhammadiyah Sumatera Utara", "k": "pend", "lat": 3.614388, "lng": 98.67584, "ket": "Perguruan tinggi swasta", "alamat": "Jl. Kapt. Mukhtar Basri No. 3, Glugur Darat II, Medan Timur", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q19744816"},
+{"n": "Universitas Medan Area", "k": "pend", "lat": 3.601201, "lng": 98.718016, "ket": "Perguruan tinggi swasta, kampus utama", "alamat": "Jl. Kolam No. 1, Medan Estate, Percut Sei Tuan", "kab": "Kabupaten Deli Serdang", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q12523376"},
+{"n": "Universitas HKBP Nommensen", "k": "pend", "lat": 3.596472, "lng": 98.68125, "ket": "Perguruan tinggi swasta", "alamat": "Jl. Dr. Sutomo No. 4-A, Medan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q5629974"},
+{"n": "Taman Gajah Mada", "k": "ruang", "lat": 3.584238, "lng": 98.658868, "ket": "Taman kota seluas sekitar 7,8 ha", "alamat": "Jl. Gajah Mada No. 35, Babura, Medan Baru", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q135898780"},
+{"n": "Lapangan Gajah Mada", "k": "ruang", "lat": 3.624213, "lng": 98.681316, "ket": "Lapangan dan ruang terbuka publik seluas 7.200 m²", "alamat": "Jl. Gunung Krakatau, Pulo Brayan, Medan Timur", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q136648600"},
+{"n": "Taman Griya Martubung", "k": "ruang", "lat": 3.695113, "lng": 98.686569, "ket": "Taman dan ruang terbuka hijau di Medan utara", "alamat": "Jl. Tempirai Raya, Kelurahan Besar, Medan Labuhan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q137582982"},
+{"n": "Alun-alun Warna-Warna Martubung", "k": "ruang", "lat": 3.692027, "lng": 98.694253, "ket": "Alun-alun publik di Medan utara", "alamat": "Jl. Jaring Raya No. 13, Kelurahan Besar, Medan Labuhan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q137594893"},
+{"n": "Stadion Teladan", "k": "ruang", "lat": 3.564722, "lng": 98.695556, "ket": "Stadion olahraga kota", "alamat": "Teladan Barat, Medan Kota", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q4200664"},
+{"n": "Terminal Terpadu Pinang Baris", "k": "trans", "lat": 3.588969, "lng": 98.610167, "ket": "Terminal bus tipe A untuk arah barat kota", "alamat": "Jl. T.B. Simatupang, Lalang, Medan Sunggal", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q19748933"},
+{"n": "Stasiun Pulu Brayan", "k": "trans", "lat": 3.63167, "lng": 98.6706, "ket": "Stasiun kereta, dilayani komuter Sri Lelawangsa", "alamat": "Pulo Brayan Bengkel, Medan Timur", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q1921892"},
+{"n": "Stasiun Belawan", "k": "trans", "lat": 3.77806, "lng": 98.6817, "ket": "Stasiun kereta di kawasan pelabuhan utara Medan", "alamat": "Jl. Stasiun, Belawan II, Medan Belawan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q2925025"},
+{"n": "Masjid Raya Al-Mashun", "k": "budaya", "lat": 3.575111, "lng": 98.687321, "ket": "Masjid bersejarah dan cagar budaya", "alamat": "Jl. Sisingamangaraja No. 15, Aur, Medan Maimun", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q12497331"},
+{"n": "Museum Negeri Sumatera Utara", "k": "budaya", "lat": 3.568139, "lng": 98.696306, "ket": "Museum provinsi Sumatera Utara", "alamat": "Jl. H.M. Joni No. 51, Teladan Barat, Medan Kota", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q12499672"},
+{"n": "Gereja Katedral Medan", "k": "budaya", "lat": 3.584207, "lng": 98.681344, "ket": "Gereja katedral Katolik", "alamat": "Jl. Pemuda No. 1, Medan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q16951164"},
+{"n": "Graha Maria Annai Velangkanni", "k": "budaya", "lat": 3.548065, "lng": 98.608646, "ket": "Gereja Katolik bergaya India-Mughal, dibuka 2005", "alamat": "Jl. Sakura III, Taman Sakura Indah, Medan Tuntungan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q4349197"},
+{"n": "Museum Situs Kota Cina", "k": "budaya", "lat": 3.723243, "lng": 98.656755, "ket": "Museum situs arkeologi Kota Cina", "alamat": "Jl. Kota Cina, Paya Pasir, Medan Marelan", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q19748034"},
+{"n": "Museum Uang Sumatra", "k": "budaya", "lat": 3.5819, "lng": 98.68236, "ket": "Museum numismatik di Gedung Juang '45", "alamat": "Jl. Pemuda No. 17, Medan Maimun", "kab": "Kota Medan", "sumber": "Wikidata", "url": "https://www.wikidata.org/wiki/Q64681279"}
 ];
 
 
-/* 4. INISIALISASI PETA */
+/* 4. STATUS */
 
-const osm = L.tileLayer(
-'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
-{
-maxZoom:19,
-attribution:'&copy; OpenStreetMap contributors'
-});
+const statusEl=document.getElementById('status');
+const say=t=>statusEl.textContent=t;
 
-const jalan = L.tileLayer(
-'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-{
-maxZoom:19,
-attribution:'Tiles &copy; Esri'
-});
 
-const sat = L.tileLayer(
-'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-{
-maxZoom:19,
-attribution:'Tiles &copy; Esri'
-});
+/* 5. INISIALISASI PETA */
 
-const map = L.map('map',{
-center:[3.5952,98.6722],
-zoom:12,
-layers:[jalan]
-});
+const osm = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{maxZoom:19,attribution:'&copy; OpenStreetMap contributors'});
 
-let sudahPindah = false;
+const jalan = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+{maxZoom:19,attribution:'Tiles &copy; Esri'});
 
+const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+{maxZoom:19,attribution:'Tiles &copy; Esri'});
+
+const PUSAT=[3.5952,98.6722];
+
+const map = L.map('map',{center:PUSAT,zoom:12,layers:[jalan]});
+
+let sudahPindah=false;
 osm.on('tileerror',()=>{
 if(sudahPindah || !map.hasLayer(osm)) return;
 sudahPindah=true;
@@ -164,338 +392,448 @@ say('OpenStreetMap tidak dapat dimuat. Peta dialihkan ke Esri Street Map.');
 L.control.scale({imperial:false}).addTo(map);
 
 
-/* 5. LAYER TEMATIK DAN MARKER */
+/* 6. LAYER TEMATIK DAN MARKER */
 
-const grup = {};
-const overlay = {};
-
+const grup={};
+const overlay={};
 Object.keys(KAT).forEach(k=>{
 grup[k]=L.layerGroup().addTo(map);
-
-overlay[
-`<span class="pin" style="display:inline-grid;width:16px;height:16px;background:${KAT[k].warna}">${ikon(k,10)}</span> ${KAT[k].nama}`
-]=grup[k];
+overlay[`<span>${pin(k,'s',10)} ${KAT[k].nama}</span>`]=grup[k];
 });
 
-const zona = L.layerGroup();
+const zona=L.layerGroup();
+overlay['<span><span class="zona-sw"></span> Zona layanan kesehatan (2 km)</span>']=zona;
 
-let daftar = [];
+let daftar=[];
+
+function popupHTML(d){
+const c=KAT[d.k];
+const rute=`https://www.google.com/maps/dir/?api=1&destination=${d.lat},${d.lng}`;
+return `
+<div class="pp-head" style="background:${c.warna}">
+${pin(d.k,'',14)}
+<div><h3>${esc(d.n)}</h3><small>${c.nama}</small></div>
+</div>
+<div class="pp-body">
+<p>${esc(d.ket)}</p>
+<div class="pp-sdg" title="Kaitan SDG: ${c.sdgTeks}">${c.sdg.map(s=>`<span>${s}</span>`).join('')}</div>
+<dl>
+<dt>Alamat</dt><dd>${esc(d.alamat)}, ${esc(d.kab)}</dd>
+<dt>Koordinat</dt><dd>${d.lat.toFixed(5)}, ${d.lng.toFixed(5)}</dd>
+<dt>Sumber</dt><dd><a href="${esc(d.url)}" target="_blank" rel="noopener">${esc(d.sumber)}</a></dd>
+</dl>
+<div class="pp-aksi">
+<button type="button" data-cek="${d.i}">Cek akses di sini</button>
+<a class="utama" href="${rute}" target="_blank" rel="noopener">Rute (Google Maps)</a>
+</div>
+</div>`;
+}
 
 function bangun(list){
 
-daftar=list;
+daftar=list.filter(d=>{
+if(!KAT[d.k]){console.warn('Kategori tidak dikenal:',d);return false;}
+return true;
+}).map((d,i)=>({...d,i}));
 
 Object.values(grup).forEach(g=>g.clearLayers());
 zona.clearLayers();
 
-list.forEach(d=>{
-
+daftar.forEach(d=>{
 const c=KAT[d.k];
 
-if(!c){
-console.warn('Kategori tidak dikenal:',d);
-return;
-}
-
-/* PERBAIKAN UTAMA: markerIcon */
-
-const markerIcon = L.divIcon({
-className:'',
-html:`<span class="pin" style="background:${c.warna}" aria-hidden="true">${ikon(d.k,14)}</span>`,
-iconSize:[24,24],
-iconAnchor:[12,12],
-popupAnchor:[0,-12]
+const markerIcon=L.divIcon({
+className:'mk',
+html:pin(d.k,'',14),
+iconSize:[26,26],
+iconAnchor:[13,13],
+popupAnchor:[0,-14]
 });
 
-L.marker([d.lat,d.lng],{
-icon:markerIcon,
-title:d.n,
-alt:d.n,
-keyboard:true
-})
-
-.bindPopup(`
-<h3>${d.n}</h3>
-<table>
-<tr><td><b>Kategori</b></td><td>${c.nama}</td></tr>
-<tr><td><b>Keterangan</b></td><td>${d.ket}</td></tr>
-<tr><td><b>Kaitan SDG</b></td><td>${c.sdg}</td></tr>
-<tr><td><b>Koordinat</b></td><td>${d.lat.toFixed(4)}, ${d.lng.toFixed(4)}</td></tr>
-</table>
-`)
-
+d.marker=L.marker([d.lat,d.lng],{icon:markerIcon,title:d.n,alt:d.n,keyboard:true})
+.bindPopup(popupHTML(d),{maxWidth:300,minWidth:280})
+.bindTooltip(d.n,{direction:'top',offset:[0,-12]})
 .addTo(grup[d.k]);
 
 if(d.k==='kes'){
-L.circle([d.lat,d.lng],{
-radius:2000,
-color:'#b91c1c',
-weight:2,
-fillColor:'#dc2626',
-fillOpacity:.12
-})
+L.circle([d.lat,d.lng],{radius:2000,color:'#b91c1c',weight:2,fillColor:'#dc2626',fillOpacity:.12})
 .bindTooltip('Zona layanan 2 km: '+d.n)
 .addTo(zona);
 }
-
 });
 
+renderChips();
+renderDaftar();
+renderRingkasan();
 }
 
 
-/* 6. MEMUAT DATA GEOJSON */
+/* 7. MEMUAT DATA GEOJSON */
 
 fetch('./data/fasilitas.geojson')
-
-.then(response=>{
-if(!response.ok){
-throw new Error('HTTP '+response.status);
-}
-return response.json();
-})
-
+.then(r=>{if(!r.ok) throw new Error('HTTP '+r.status);return r.json();})
 .then(g=>{
-
-if(!g.features || !Array.isArray(g.features)){
-throw new Error('Format GeoJSON tidak valid');
-}
-
+if(!g.features || !Array.isArray(g.features)) throw new Error('Format GeoJSON tidak valid');
 const fasilitas=g.features.map(f=>({
 n:f.properties.nama,
 k:f.properties.kategori,
 ket:f.properties.keterangan,
+alamat:f.properties.alamat,
+kab:f.properties.kab_kota,
+sumber:f.properties.sumber_koordinat,
+url:f.properties.url_sumber,
 lat:f.geometry.coordinates[1],
 lng:f.geometry.coordinates[0]
 }));
-
 bangun(fasilitas);
-
-say('Data berhasil dimuat: '+fasilitas.length+' fasilitas publik.');
-
-console.log('Data GeoJSON berhasil dibaca:',fasilitas);
-
+say(`Data berhasil dimuat: ${fasilitas.length} fasilitas publik. Klik penanda untuk detail, atau pilih "Cek akses" untuk menilai jangkauan layanan.`);
 })
-
-.catch(error=>{
-
-console.error('Gagal memuat GeoJSON:',error);
-
+.catch(err=>{
+console.error('Gagal memuat GeoJSON:',err);
 bangun(DATA);
-
 say('GeoJSON gagal dimuat. Menampilkan '+DATA.length+' data cadangan.');
-
 });
 
 
-overlay['<span class="zona-sw"></span> Zona layanan kesehatan (2 km)']=zona;
+/* 8. KONTROL LAYER DAN LEGENDA */
 
 L.control.layers(
-{
-'Esri Street Map':jalan,
-'OpenStreetMap':osm,
-'Citra Satelit (Esri)':sat
-},
-overlay,
-{collapsed:true}
+{'Esri Street Map':jalan,'OpenStreetMap':osm,'Citra Satelit (Esri)':sat},
+overlay,{collapsed:true}
 ).addTo(map);
 
-
-/* 7. LEGENDA */
-
-const legenda=L.control({position:'bottomleft'});
-
+const legenda=L.control({position:'bottomright'});
 legenda.onAdd=()=>{
-
 const d=L.DomUtil.create('div','legend');
-
 d.setAttribute('role','group');
 d.setAttribute('aria-label','Legenda peta');
-
-d.innerHTML=
-'<h2>Legenda</h2>'+
-Object.entries(KAT).map(([k,c])=>
-`<div><span class="pin" style="background:${c.warna}">${ikon(k,12)}</span>${c.nama}</div>`
-).join('')+
+d.innerHTML='<h2>Legenda</h2>'+
+Object.keys(KAT).map(k=>`<div>${pin(k,'s',10)}${KAT[k].nama}</div>`).join('')+
 '<div><span class="zona-sw"></span>Zona layanan kesehatan 2 km</div>';
-
 return d;
-
 };
-
 legenda.addTo(map);
 
 
-/* 8. INTERAKSI PETA */
+/* 9. PANEL: FILTER KATEGORI */
 
-const status=document.getElementById('status');
+const chipsEl=document.getElementById('chips');
 
-const say=t=>status.textContent=t;
+function renderChips(){
+chipsEl.innerHTML=Object.keys(KAT).map(k=>{
+const n=daftar.filter(d=>d.k===k).length;
+return `<button type="button" class="chip" data-k="${k}" aria-pressed="${map.hasLayer(grup[k])}">${pin(k,'s',10)}${KAT[k].nama} <span class="n">${n}</span></button>`;
+}).join('');
+}
 
-let ukur=false;
-let titik=[];
-let garis=null;
-
-let hasilLokasi=L.layerGroup().addTo(map);
-
-const fmt=m=>
-m>=1000 ? (m/1000).toFixed(2)+' km' : Math.round(m)+' m';
-
-
-/* 9. KONTROL PETA */
-
-const alat=L.control({position:'topleft'});
-
-alat.onAdd=()=>{
-
-const d=L.DomUtil.create('div','tools');
-
-d.innerHTML=`
-<button type="button" id="bLokasi">Lokasi saya</button>
-<button type="button" id="bUkur" aria-pressed="false">Ukur jarak</button>
-<button type="button" id="bReset">Bersihkan</button>
-<button type="button" id="bAwal">Kembali ke Medan</button>
-`;
-
-L.DomEvent.disableClickPropagation(d);
-
-return d;
-
-};
-
-alat.addTo(map);
-
-
-/* 10. LOKASI SAYA */
-
-document.getElementById('bLokasi').onclick=()=>{
-
-say('Mencari lokasi Anda...');
-
-map.locate({
-setView:true,
-maxZoom:15,
-timeout:10000
+chipsEl.addEventListener('click',e=>{
+const b=e.target.closest('.chip');
+if(!b) return;
+const k=b.dataset.k;
+map.hasLayer(grup[k]) ? map.removeLayer(grup[k]) : map.addLayer(grup[k]);
 });
 
+function sinkronKategori(){
+chipsEl.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',map.hasLayer(grup[b.dataset.k])));
+renderDaftar();
+}
+map.on('overlayadd overlayremove layeradd layerremove',e=>{
+if(Object.values(grup).includes(e.layer)) sinkronKategori();
+});
+
+
+/* 10. PANEL: DAFTAR + PENCARIAN */
+
+const daftarEl=document.getElementById('daftar');
+const qEl=document.getElementById('q');
+let asal=null;
+
+function renderDaftar(){
+const q=qEl.value.trim().toLowerCase();
+let list=daftar.filter(d=>map.hasLayer(grup[d.k]) &&
+(!q || (d.n+' '+d.alamat+' '+d.kab+' '+KAT[d.k].nama).toLowerCase().includes(q)));
+
+if(asal) list=list.map(d=>({...d,j:asal.distanceTo([d.lat,d.lng])})).sort((a,b)=>a.j-b.j);
+
+daftarEl.innerHTML=list.length ? list.map(d=>`
+<li><button type="button" data-i="${d.i}">
+${pin(d.k,'',13)}
+<span class="isi"><b>${esc(d.n)}</b><span>${esc(d.alamat.split(',').pop().trim())} · ${KAT[d.k].nama}</span></span>
+${asal?`<span class="d">${fmt(d.j)}</span>`:''}
+</button></li>`).join('')
+: '<li class="kosong">Tidak ada fasilitas yang cocok. Coba kata kunci lain atau aktifkan kategori lain.</li>';
+}
+
+qEl.addEventListener('input',renderDaftar);
+
+function fokusFasilitas(i){
+const d=daftar[i];
+if(!d) return;
+if(!map.hasLayer(grup[d.k])) map.addLayer(grup[d.k]);
+map.flyTo([d.lat,d.lng],Math.max(map.getZoom(),15),{duration:.8});
+map.once('moveend',()=>d.marker.openPopup());
+if(innerWidth<=900) document.getElementById('map').scrollIntoView({behavior:'smooth'});
+say('Menampilkan '+d.n+'.');
+}
+
+daftarEl.addEventListener('click',e=>{
+const b=e.target.closest('button[data-i]');
+if(b) fokusFasilitas(+b.dataset.i);
+});
+
+
+/* 11. PANEL: RINGKASAN + TEMUAN */
+
+function jarakKeTerdekat(titik,k,kecuali){
+let best=null,min=Infinity;
+daftar.forEach(d=>{
+if(d.k!==k || d===kecuali) return;
+const j=L.latLng(titik).distanceTo([d.lat,d.lng]);
+if(j<min){min=j;best=d;}
+});
+return {d:best,j:min};
+}
+
+function renderRingkasan(){
+const rs=daftar.filter(d=>d.k==='kes');
+const lain=daftar.filter(d=>d.k!=='kes');
+const jarakRS=lain.map(d=>({d,...jarakKeTerdekat([d.lat,d.lng],'kes')}));
+const dalam=jarakRS.filter(x=>x.j<=2000);
+
+const s=document.querySelectorAll('#stat b');
+s[0].textContent=daftar.length;
+s[1].textContent=new Set(daftar.map(d=>d.k)).size;
+s[2].textContent=rs.length;
+s[3].textContent=lain.length ? `${dalam.length}/${lain.length}` : '–';
+
+/* batang per kategori */
+const maks=Math.max(1,...Object.keys(KAT).map(k=>daftar.filter(d=>d.k===k).length));
+document.getElementById('batang').innerHTML=Object.keys(KAT).map(k=>{
+const n=daftar.filter(d=>d.k===k).length;
+return `<div><span>${KAT[k].nama}</span><i style="width:${n/maks*100}%;background:${KAT[k].warna}"></i><em>${n}</em></div>`;
+}).join('');
+
+/* temuan otomatis dari data */
+const t=[];
+if(lain.length && rs.length){
+t.push(`<b>${dalam.length} dari ${lain.length}</b> fasilitas non-kesehatan (${Math.round(dalam.length/lain.length*100)}%) berada dalam radius 2 km dari rumah sakit terdata`+
+(dalam.length && dalam.length<=5?`: ${dalam.map(x=>esc(x.d.n)).join(', ')}.`:'.'));
+const jauh=jarakRS.slice().sort((a,b)=>b.j-a.j);
+const celah=jauh.filter(x=>x.j>5000 && x.d.kab==='Kota Medan');
+if(celah.length) t.push(`<b>Kesenjangan akses:</b> ${celah.length} fasilitas di Kota Medan berjarak lebih dari 5 km dari rumah sakit terdata, yaitu `+
+celah.map(x=>`${esc(x.d.n)} (${fmt(x.j)})`).join(', ')+'. Wilayah ini perlu perhatian layanan kesehatan.');
+const kampus=jauh.find(x=>x.d.k==='pend');
+t.push(`Fasilitas terjauh dari rumah sakit terdata adalah <b>${esc(jauh[0].d.n)}</b> (${fmt(jauh[0].j)}).`+
+(kampus?` Di antara kampus, <b>${esc(kampus.d.n)}</b> paling jauh (${fmt(kampus.j)}).`:''));
+}
+const pusat=daftar.filter(d=>L.latLng(PUSAT).distanceTo([d.lat,d.lng])<=3000).length;
+t.push(`<b>${pusat}</b> dari ${daftar.length} fasilitas (${Math.round(pusat/daftar.length*100)}%) terkumpul dalam 3 km dari pusat kota, padahal luas Kota Medan sekitar 265 km². Layanan masih terpusat di inti kota.`);
+t.push('Penambahan puskesmas, taman lingkungan, dan halte di wilayah pinggiran akan membuat analisis akses lebih adil bagi seluruh warga (SDG 11).');
+document.getElementById('temuan').innerHTML=t.map(x=>`<li>${x}</li>`).join('');
+}
+
+
+/* 12. ANALISIS AKSES DARI SATU TITIK */
+
+const hasilLokasi=L.layerGroup().addTo(map);
+const lapisAkses=L.layerGroup().addTo(map);
+const aksesEl=document.getElementById('akses');
+
+const TINGKAT=[
+{maks:1000,label:'Sangat dekat',kls:'l1'},
+{maks:3000,label:'Terjangkau',kls:'l2'},
+{maks:6000,label:'Cukup jauh',kls:'l3'},
+{maks:Infinity,label:'Jauh',kls:'l4'}
+];
+const tingkat=j=>TINGKAT.find(t=>j<=t.maks);
+
+function analisisAkses(latlng,label){
+lapisAkses.clearLayers();
+asal=L.latLng(latlng);
+
+L.marker(asal,{icon:L.divIcon({className:'',html:'<div class="titik-asal"></div>',iconSize:[18,18],iconAnchor:[9,9]}),keyboard:false,interactive:false}).addTo(lapisAkses);
+L.circle(asal,{radius:3000,color:'#f59e0b',weight:1.5,dashArray:'4 6',fill:false,interactive:false}).addTo(lapisAkses);
+
+const hasil=Object.keys(KAT).map(k=>({k,...jarakKeTerdekat(asal,k)})).filter(h=>h.d);
+const terjangkau=hasil.filter(h=>h.j<=3000).length;
+
+hasil.forEach(h=>{
+L.polyline([asal,[h.d.lat,h.d.lng]],{color:KAT[h.k].warna,weight:2.5,opacity:.8,dashArray:'6 6'})
+.bindTooltip(`${KAT[h.k].nama}: ${fmt(h.j)}`,{sticky:true})
+.addTo(lapisAkses);
+});
+
+const p=hasil.length?Math.round(terjangkau/hasil.length*100):0;
+const cincin=document.getElementById('cincin');
+cincin.style.setProperty('--p',p);
+cincin.style.setProperty('--warna-skor',p>=80?'#15803d':p>=40?'#d97706':'#b91c1c');
+document.getElementById('skorNilai').textContent=`${terjangkau}/${hasil.length}`;
+
+const rs=hasil.find(h=>h.k==='kes');
+document.getElementById('skorTeks').innerHTML=
+`<b>${terjangkau} dari ${hasil.length} kategori</b> layanan terjangkau dalam 3 km (lingkaran kuning).`+
+(rs?` Rumah sakit terdekat yang terdata: <b>${esc(rs.d.n)}</b>, ${fmt(rs.j)}${rs.j<=2000?', di dalam zona layanan 2 km.':', di luar zona layanan 2 km.'}`:'');
+
+document.getElementById('aksesAsal').textContent=label+' · '+asal.lat.toFixed(5)+', '+asal.lng.toFixed(5);
+
+document.getElementById('aksesList').innerHTML=hasil.sort((a,b)=>a.j-b.j).map(h=>{
+const t=tingkat(h.j);
+return `<li><button type="button" data-i="${h.d.i}">
+${pin(h.k,'',13)}
+<span class="isi"><b>${esc(h.d.n)}</b><span>${KAT[h.k].nama}</span></span>
+<span class="jarak"><b>${fmt(h.j)}</b><span class="lencana ${t.kls}">${t.label}</span></span>
+</button></li>`;
+}).join('');
+
+aksesEl.hidden=false;
+if(innerWidth>900) aksesEl.scrollIntoView({behavior:'smooth',block:'nearest'});
+renderDaftar();
+
+const bounds=L.latLngBounds([asal,...hasil.filter(h=>h.j<15000).map(h=>[h.d.lat,h.d.lng])]);
+map.fitBounds(bounds,{padding:[50,50],maxZoom:15});
+
+say(`Analisis akses: ${terjangkau} dari ${hasil.length} kategori layanan berada dalam 3 km.`+(rs?` Rumah sakit terdekat yang terdata: ${rs.d.n} (${fmt(rs.j)}, garis lurus).`:''));
+}
+
+document.getElementById('aksesList').addEventListener('click',e=>{
+const b=e.target.closest('button[data-i]');
+if(b) fokusFasilitas(+b.dataset.i);
+});
+
+function tutupAkses(){
+aksesEl.hidden=true;
+lapisAkses.clearLayers();
+asal=null;
+renderDaftar();
+}
+document.getElementById('tutupAkses').onclick=tutupAkses;
+
+/* tombol "Cek akses di sini" pada popup */
+map.on('popupopen',e=>{
+const b=e.popup.getElement().querySelector('[data-cek]');
+if(b) b.onclick=()=>{
+const d=daftar[+b.dataset.cek];
+map.closePopup();
+analisisAkses([d.lat,d.lng],'Dari '+d.n);
+};
+});
+
+
+/* 13. KONTROL ALAT PADA PETA */
+
+const IK={
+lokasi:'<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+akses:'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2"/>',
+ukur:'<path d="M3 17 17 3l4 4L7 21z"/><path d="m7 13 2 2M10 10l2 2M13 7l2 2"/>',
+reset:'<path d="M3 6h18M8 6V4h8v2M6 6l1 15h10l1-15"/>',
+awal:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/>'
+};
+const svg=k=>`<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IK[k]}</svg>`;
+
+const alat=L.control({position:'topleft'});
+alat.onAdd=()=>{
+const d=L.DomUtil.create('div','tools');
+d.setAttribute('role','toolbar');
+d.setAttribute('aria-label','Alat peta');
+d.innerHTML=`
+<button type="button" id="bLokasi" title="Lokasi saya">${svg('lokasi')}<span>Lokasi saya</span></button>
+<button type="button" id="bAkses" aria-pressed="false" title="Cek akses dari titik di peta">${svg('akses')}<span>Cek akses</span></button>
+<button type="button" id="bUkur" aria-pressed="false" title="Ukur jarak">${svg('ukur')}<span>Ukur jarak</span></button>
+<button type="button" id="bReset" title="Bersihkan">${svg('reset')}<span>Bersihkan</span></button>
+<button type="button" id="bAwal" title="Kembali ke Medan">${svg('awal')}<span>Kembali ke Medan</span></button>`;
+L.DomEvent.disableClickPropagation(d);
+return d;
+};
+alat.addTo(map);
+
+/* mode klik peta: null | 'akses' | 'ukur' */
+let mode=null;
+const bAkses=document.getElementById('bAkses');
+const hAkses=document.getElementById('hAkses');
+const bUkur=document.getElementById('bUkur');
+
+function setMode(m){
+mode=(mode===m)?null:m;
+bAkses.setAttribute('aria-pressed',mode==='akses');
+hAkses.setAttribute('aria-pressed',mode==='akses');
+bUkur.setAttribute('aria-pressed',mode==='ukur');
+map.getContainer().style.cursor=mode?'crosshair':'';
+say(
+mode==='akses'?'Mode cek akses aktif. Klik titik mana pun di peta untuk melihat fasilitas terdekat per kategori.':
+mode==='ukur'?'Mode ukur aktif. Klik beberapa titik pada peta untuk mengukur jarak.':
+'Mode klik peta dimatikan.'
+);
+}
+
+bAkses.onclick=()=>setMode('akses');
+hAkses.onclick=()=>{
+setMode('akses');
+if(mode==='akses' && innerWidth<=900) document.getElementById('map').scrollIntoView({behavior:'smooth'});
+};
+bUkur.onclick=()=>setMode('ukur');
+
+
+/* 14. LOKASI SAYA */
+
+function cariLokasi(){
+say('Mencari lokasi Anda…');
+map.locate({setView:false,maxZoom:15,timeout:10000});
+}
+document.getElementById('bLokasi').onclick=cariLokasi;
+document.getElementById('hLokasi').onclick=()=>{
+cariLokasi();
+if(innerWidth<=900) document.getElementById('map').scrollIntoView({behavior:'smooth'});
 };
 
 map.on('locationfound',e=>{
-
 hasilLokasi.clearLayers();
-
-L.marker(e.latlng)
-.addTo(hasilLokasi)
-.bindPopup('Lokasi Anda (akurasi ±'+Math.round(e.accuracy)+' m)')
-.openPopup();
-
-L.circle(e.latlng,{
-radius:e.accuracy,
-weight:1
-}).addTo(hasilLokasi);
-
-let dekat=null;
-let min=Infinity;
-
-daftar.filter(d=>d.k==='kes').forEach(d=>{
-
-const j=e.latlng.distanceTo([d.lat,d.lng]);
-
-if(j<min){
-min=j;
-dekat=d;
-}
-
-});
-
-if(dekat){
-say('Lokasi ditemukan. Fasilitas kesehatan terdekat: '+dekat.n+' ('+fmt(min)+', garis lurus).');
-}
-
+L.marker(e.latlng).addTo(hasilLokasi).bindPopup('Lokasi Anda (akurasi ±'+Math.round(e.accuracy)+' m)');
+L.circle(e.latlng,{radius:e.accuracy,weight:1}).addTo(hasilLokasi);
+analisisAkses(e.latlng,'Dari lokasi Anda');
 });
 
 map.on('locationerror',()=>{
-say('Lokasi tidak dapat diakses. Periksa izin lokasi pada browser.');
+say('Lokasi tidak dapat diakses. Periksa izin lokasi pada browser, atau gunakan "Cek akses" lalu klik peta.');
 });
 
 
-/* 11. UKUR JARAK */
+/* 15. KLIK PETA: CEK AKSES ATAU UKUR JARAK */
 
-const bUkur=document.getElementById('bUkur');
-
-bUkur.onclick=()=>{
-
-ukur=!ukur;
-
-bUkur.setAttribute('aria-pressed',ukur);
-
-map.getContainer().style.cursor=ukur?'crosshair':'';
-
-say(
-ukur
-?'Mode ukur aktif. Klik beberapa titik pada peta untuk mengukur jarak.'
-:'Mode ukur dimatikan.'
-);
-
-};
+let titik=[];
+let garis=null;
 
 map.on('click',e=>{
-
-if(!ukur)return;
+if(mode==='akses'){
+analisisAkses(e.latlng,'Titik pilihan');
+return;
+}
+if(mode!=='ukur') return;
 
 titik.push(e.latlng);
-
-if(!garis){
-garis=L.polyline([],{
-color:'#d97706',
-weight:4,
-dashArray:'8 6'
-}).addTo(map);
-}
-
+if(!garis) garis=L.polyline([],{color:'#d97706',weight:4,dashArray:'8 6'}).addTo(map);
 garis.setLatLngs(titik);
-
-L.circleMarker(e.latlng,{
-radius:4,
-color:'#d97706',
-fillOpacity:1
-}).addTo(hasilLokasi);
+L.circleMarker(e.latlng,{radius:4,color:'#d97706',fillOpacity:1}).addTo(hasilLokasi);
 
 let total=0;
-
-for(let i=1;i<titik.length;i++){
-total+=titik[i-1].distanceTo(titik[i]);
-}
-
+for(let i=1;i<titik.length;i++) total+=titik[i-1].distanceTo(titik[i]);
 say('Jarak total: '+fmt(total)+' ('+titik.length+' titik).');
-
 });
 
 
-/* 12. RESET DAN KEMBALI KE MEDAN */
+/* 16. RESET DAN KEMBALI KE MEDAN */
 
-function bersih(){
-
+document.getElementById('bReset').onclick=()=>{
 titik=[];
-
-if(garis){
-map.removeLayer(garis);
-garis=null;
-}
-
+if(garis){map.removeLayer(garis);garis=null;}
 hasilLokasi.clearLayers();
-
-say('Hasil ukur dan lokasi dibersihkan.');
-
-}
-
-document.getElementById('bReset').onclick=bersih;
+tutupAkses();
+if(mode) setMode(mode);
+say('Hasil ukur, lokasi, dan analisis akses dibersihkan.');
+};
 
 document.getElementById('bAwal').onclick=()=>{
-
-map.setView([3.5952,98.6722],12);
-
+map.setView(PUSAT,12);
 say('Tampilan dikembalikan ke pusat Kota Medan.');
-
 };
 
 </script>

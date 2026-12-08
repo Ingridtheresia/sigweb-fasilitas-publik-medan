@@ -1,7 +1,7 @@
 
 # Peta Akses Fasilitas Publik Kota Medan
 
-**Proyek Tahap 1 – Pengembangan SIG Web (Sub-CPMK 7)**
+**Proyek Tahap 1 dan Tahap 2 – Pengembangan SIG Web (Sub-CPMK 7 dan 8)**
 
 ---
 
@@ -18,6 +18,23 @@
 
 ---
 
+## Hasil Tahap 2: Evaluasi Kualitas Data
+
+Posisi titik Tahap 1 tidak memenuhi toleransi, lalu dikoreksi pada Tahap 2.
+
+| Metrik | Tahap 1 | Ambang |
+|---|---|---|
+| RMSE 2D | 1.797 m | – |
+| CE90 | 2.727 m | ≤ 72 m |
+| Overall accuracy | 91,67% | ≥ 85% |
+| Kappa | 0,892 | ≥ 0,80 |
+| Skor audit | 58,6, menjadi 83,1 setelah koreksi | – |
+
+- Halaman evaluasi interaktif: [`evaluasi.html`](evaluasi.html)
+- Laporan uji lengkap: [`LAPORAN_UJI.md`](LAPORAN_UJI.md)
+
+---
+
 ## 1. Rumusan Masalah Spasial
 
 Persebaran fasilitas publik di Kota Medan belum mudah diakses dan divisualisasikan dalam satu peta digital. Kondisi ini dapat menyulitkan masyarakat maupun pemerintah dalam memperoleh informasi mengenai lokasi dan akses terhadap fasilitas pelayanan dasar.
@@ -26,7 +43,7 @@ Oleh karena itu, diperlukan Sistem Informasi Geografis (SIG) berbasis web yang m
 
 ## 2. Tujuan
 
-Mengembangkan peta digital interaktif yang menampilkan persebaran fasilitas publik di Kota Medan, meliputi fasilitas kesehatan, pendidikan, ruang publik, dan transportasi.
+Mengembangkan peta digital interaktif yang menampilkan persebaran fasilitas publik di Kota Medan, meliputi fasilitas kesehatan, pendidikan, ruang publik, transportasi, serta wisata dan budaya.
 
 Sistem ini diharapkan dapat membantu masyarakat memperoleh informasi lokasi fasilitas publik serta mendukung pemahaman mengenai akses terhadap layanan dasar.
 
@@ -47,11 +64,12 @@ Sistem ini diharapkan dapat membantu masyarakat memperoleh informasi lokasi fasi
 
 ### 3.2 Data Spasial
 
-- Menampilkan 12 titik lokasi fasilitas publik di Kota Medan.
+- Menampilkan 38 titik lokasi fasilitas publik di Kota Medan dan sekitarnya: 11 kesehatan, 7 pendidikan, 7 ruang publik, 6 transportasi, dan 7 wisata dan budaya.
+- 12 titik berasal dari Tahap 1 (dikoreksi pada Tahap 2); 26 titik ditambahkan dengan koordinat dari Wikidata dan alamat dari Wikidata, Wikipedia, atau Cagar Budaya Medan.
 - Data disimpan dalam format GeoJSON pada file `data/fasilitas.geojson`.
-- Setiap fasilitas memiliki atribut nama, kategori, dan keterangan.
+- Setiap fasilitas memiliki atribut nama, kategori, keterangan, alamat, kabupaten/kota, sumber koordinat, dan tanggal akses.
 - Marker menggunakan warna dan simbol berbeda berdasarkan kategori fasilitas.
-- Popup menampilkan informasi nama fasilitas, kategori, keterangan, keterkaitan SDGs, dan koordinat lokasi.
+- Popup menampilkan informasi nama fasilitas, kategori, keterangan, keterkaitan SDGs, alamat, koordinat, dan sumbernya.
 
 ### 3.3 Pengelolaan Layer
 
@@ -61,6 +79,7 @@ Tersedia kontrol layer yang terdiri atas:
 - Layer fasilitas pendidikan.
 - Layer ruang publik.
 - Layer transportasi.
+- Layer wisata dan budaya.
 - Layer tematik zona layanan kesehatan dengan radius 2 km.
 
 ### 3.4 Fitur Interaksi
@@ -69,6 +88,9 @@ Tersedia kontrol layer yang terdiri atas:
 - **Ukur Jarak:** Mengukur jarak garis lurus antara titik lokasi pada peta.
 - **Bersihkan:** Menghapus hasil pengukuran atau penanda interaksi.
 - **Kembali ke Medan:** Mengembalikan tampilan peta ke area Kota Medan.
+- **Cek Akses:** Klik titik mana pun (atau gunakan lokasi saya) untuk melihat fasilitas terdekat per kategori, jaraknya, dan skor jumlah kategori yang terjangkau dalam 3 km.
+- **Daftar dan Pencarian:** Daftar fasilitas yang dapat dicari dan difilter per kategori; klik untuk menuju lokasi.
+- **Ringkasan dan Temuan:** Statistik dan temuan otomatis dari data, termasuk fasilitas yang berjarak lebih dari 5 km dari rumah sakit terdata.
 
 ### 3.5 Antarmuka dan Aksesibilitas
 
@@ -82,16 +104,16 @@ Tersedia kontrol layer yang terdiri atas:
 
 ```text
 sigweb-fasilitas-publik-medan/
-│
-├── index.html
-│   └── Halaman utama, stylesheet, dan JavaScript
-│
-├── data/
-│   └── fasilitas.geojson
-│       └── Data spasial fasilitas publik
-│
-└── README.md
-    └── Dokumentasi proyek
+├── index.html                      Peta interaktif
+├── evaluasi.html                   Evaluasi kualitas data (Tahap 2)
+├── LAPORAN_UJI.md                  Laporan uji kualitas
+├── README.md                       Dokumentasi proyek
+├── js/
+│   └── metrik.js                   Rumus RMSE, CE90, OA, PA, UA, dan Kappa
+└── data/
+    ├── fasilitas.geojson           Data terkoreksi yang dipakai peta
+    ├── fasilitas_tahap1.geojson    Data Tahap 1 yang diuji
+    └── uji.js                      Koordinat uji, acuan, dan sumbernya
 ```
 
 ## 5. Cara Menjalankan Aplikasi
@@ -146,15 +168,18 @@ Aplikasi dapat dipublikasikan secara online menggunakan GitHub Pages dengan lang
 
 **Sumber data fasilitas:**
 
-Data fasilitas publik disusun secara manual berdasarkan lokasi umum yang terdapat di Kota Medan dan disimpan dalam format GeoJSON.
+Koordinat Tahap 1 disusun secara manual. Pada Tahap 2, koordinat diganti dengan acuan daring yang diakses 8 Desember 2026, dan 26 titik baru ditambahkan dari Wikidata. Sumber setiap titik tercatat di `data/fasilitas.geojson`.
 
 **Catatan keterbatasan data dan analisis:**
 
-- Koordinat lokasi fasilitas masih bersifat perkiraan dan perlu diverifikasi menggunakan sumber data resmi sebelum digunakan untuk analisis lebih lanjut.
+- Koordinat acuan belum diverifikasi dengan survei GPS. Dua sumber untuk objek yang sama bisa berbeda sampai 87 m.
+- Baru 11 rumah sakit yang terdata dan puskesmas belum dimasukkan, sehingga fitur fasilitas kesehatan terdekat belum mencakup semua layanan kesehatan di Medan.
+- Evaluasi kualitas Tahap 2 (`evaluasi.html`, `data/uji.js`) hanya mencakup 12 titik Tahap 1; 26 titik tambahan belum diuji dengan sumber kedua.
+- Jika koordinat diubah, perbarui `data/fasilitas.geojson`, `data/uji.js`, dan data cadangan di `index.html` sekaligus.
 - Pengukuran jarak pada fitur fasilitas terdekat dan ukur jarak menggunakan metode jarak garis lurus (*straight-line distance*), bukan jarak berdasarkan jaringan jalan atau rute perjalanan.
 - Zona layanan kesehatan 2 km merupakan visualisasi radius jarak, bukan representasi waktu tempuh atau cakupan pelayanan aktual.
 
-## 8. Pengujian Aplikasi
+## 8. Pengujian Aplikasi Tahap 1
 
 Pengujian dilakukan untuk memastikan aplikasi dapat berjalan dan digunakan dengan baik.
 
@@ -173,6 +198,6 @@ Pengujian responsivitas dilakukan menggunakan fitur Device Mode pada Developer T
 
 ---
 
-**Proyek Tahap 1 – Pengembangan Sistem Informasi Geografis Berbasis Web (SIG Web)**
+**Proyek Tahap 1 dan Tahap 2 – Pengembangan Sistem Informasi Geografis Berbasis Web (SIG Web)**
 
 **Ingrid Theresia Sitanggang | 241712080 | KOM B**

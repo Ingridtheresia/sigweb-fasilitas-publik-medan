@@ -7,13 +7,18 @@
       "properties": {
         "nama": "RSUP H. Adam Malik",
         "kategori": "kes",
-        "keterangan": "Rumah sakit rujukan utama Sumatera Utara"
+        "keterangan": "Rumah sakit rujukan utama Sumatera Utara",
+        "alamat": "Jl. Bunga Lau No. 17, Kemenangan Tani, Medan Tuntungan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia",
+        "url_sumber": "https://id.wikipedia.org/wiki/Rumah_Sakit_Umum_Pusat_Haji_Adam_Malik",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.61,
-          3.5167
+          98.608638,
+          3.518414
         ]
       }
     },
@@ -22,13 +27,18 @@
       "properties": {
         "nama": "RS Santa Elisabeth Medan",
         "kategori": "kes",
-        "keterangan": "Rumah sakit umum swasta"
+        "keterangan": "Rumah sakit umum swasta",
+        "alamat": "Jl. H. Misbah No. 7, Jati, Medan Maimun",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia",
+        "url_sumber": "https://id.wikipedia.org/wiki/Rumah_Sakit_Santa_Elisabeth_Medan",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.6712,
-          3.5755
+          98.676656,
+          3.575376
         ]
       }
     },
@@ -37,13 +47,18 @@
       "properties": {
         "nama": "RSUD Dr. Pirngadi Medan",
         "kategori": "kes",
-        "keterangan": "Rumah sakit umum daerah Kota Medan"
+        "keterangan": "Rumah sakit umum daerah Kota Medan",
+        "alamat": "Jl. Prof. H. M. Yamin, SH No. 47, Perintis, Medan Timur",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Medicastore",
+        "url_sumber": "https://medicastore.com/faskes/detail?faskes=rumah-sakit-umum-daerah-dr-pirngadi-medan-Mjg0MDgwNDg%3D",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.6867,
-          3.58
+          98.688387,
+          3.59804
         ]
       }
     },
@@ -52,13 +67,18 @@
       "properties": {
         "nama": "Universitas Sumatera Utara",
         "kategori": "pend",
-        "keterangan": "Perguruan tinggi negeri, kampus Padang Bulan"
+        "keterangan": "Perguruan tinggi negeri, kampus Padang Bulan",
+        "alamat": "Kampus Padang Bulan, Medan Baru",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia (EN)",
+        "url_sumber": "https://en.wikipedia.org/wiki/University_of_North_Sumatra",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.656,
-          3.56
+          98.6563,
+          3.5617
         ]
       }
     },
@@ -67,28 +87,38 @@
       "properties": {
         "nama": "Universitas Negeri Medan",
         "kategori": "pend",
-        "keterangan": "Perguruan tinggi negeri, kampus Willem Iskandar"
+        "keterangan": "Perguruan tinggi negeri, kampus Willem Iskandar",
+        "alamat": "Jl. Willem Iskandar Pasar V, Medan Estate, Percut Sei Tuan",
+        "kab_kota": "Kabupaten Deli Serdang",
+        "sumber_koordinat": "Referensi Data Kemendikdasmen",
+        "url_sumber": "https://referensi.data.kemdikbud.go.id/pendidikan/npsn/001040",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.7142,
-          3.6182
+          98.716801,
+          3.60733
         ]
       }
     },
     {
       "type": "Feature",
       "properties": {
-        "nama": "UIN Sumatera Utara",
+        "nama": "UIN Sumatera Utara (Kampus II)",
         "kategori": "pend",
-        "keterangan": "Perguruan tinggi keagamaan negeri"
+        "keterangan": "Perguruan tinggi keagamaan negeri, kampus Medan Estate",
+        "alamat": "Jl. William Iskandar Pasar V, Medan Estate, Percut Sei Tuan",
+        "kab_kota": "Kabupaten Deli Serdang",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q12486122",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.674,
-          3.596
+          98.72125,
+          3.605611
         ]
       }
     },
@@ -97,13 +127,18 @@
       "properties": {
         "nama": "Lapangan Merdeka",
         "kategori": "ruang",
-        "keterangan": "Ruang terbuka publik di pusat kota"
+        "keterangan": "Ruang terbuka publik di pusat kota",
+        "alamat": "Jl. Balai Kota, Kesawan, Medan Barat",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Cagar Budaya Medan",
+        "url_sumber": "https://cagarbudayamedan.com/sites/lapangan-merdeka",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.6731,
-          3.5914
+          98.678615,
+          3.59039
         ]
       }
     },
@@ -111,14 +146,19 @@
       "type": "Feature",
       "properties": {
         "nama": "Istana Maimun",
-        "kategori": "ruang",
-        "keterangan": "Situs warisan budaya dan wisata"
+        "kategori": "budaya",
+        "keterangan": "Situs warisan budaya dan wisata",
+        "alamat": "Jl. Brigjen Katamso, Aur, Medan Maimun",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia (EN)",
+        "url_sumber": "https://en.wikipedia.org/wiki/Maimun_Palace",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.6839,
-          3.575
+          98.683883,
+          3.575201
         ]
       }
     },
@@ -127,13 +167,18 @@
       "properties": {
         "nama": "Taman Ahmad Yani",
         "kategori": "ruang",
-        "keterangan": "Taman kota"
+        "keterangan": "Taman kota",
+        "alamat": "Jl. Imam Bonjol, Medan Maimun",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia",
+        "url_sumber": "https://id.wikipedia.org/wiki/Taman_Ahmad_Yani_(Medan)",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.6783,
-          3.5917
+          98.676642,
+          3.576484
         ]
       }
     },
@@ -142,13 +187,18 @@
       "properties": {
         "nama": "Stasiun Kereta Api Medan",
         "kategori": "trans",
-        "keterangan": "Simpul kereta api, termasuk layanan bandara"
+        "keterangan": "Simpul kereta api, termasuk layanan bandara",
+        "alamat": "Jl. Stasiun Kereta Api, Kesawan, Medan Barat",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia",
+        "url_sumber": "https://id.wikipedia.org/wiki/Stasiun_Medan",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.6866,
-          3.5939
+          98.679742,
+          3.590878
         ]
       }
     },
@@ -157,13 +207,18 @@
       "properties": {
         "nama": "Terminal Amplas",
         "kategori": "trans",
-        "keterangan": "Terminal bus antarkota"
+        "keterangan": "Terminal bus antarkota",
+        "alamat": "Jl. Panglima Denai, Medan Amplas",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikipedia",
+        "url_sumber": "https://id.wikipedia.org/wiki/Terminal_Amplas",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.716,
-          3.5388
+          98.7181,
+          3.539389
         ]
       }
     },
@@ -172,13 +227,538 @@
       "properties": {
         "nama": "Bandara Kualanamu",
         "kategori": "trans",
-        "keterangan": "Bandara internasional"
+        "keterangan": "Bandara internasional",
+        "alamat": "Kawasan Bandara Kualanamu",
+        "kab_kota": "Kabupaten Deli Serdang",
+        "sumber_koordinat": "Wikipedia (EN)",
+        "url_sumber": "https://en.wikipedia.org/wiki/Kualanamu_International_Airport",
+        "tanggal_akses": "2026-12-08"
       },
       "geometry": {
         "type": "Point",
         "coordinates": [
-          98.8853,
-          3.6422
+          98.88528,
+          3.64222
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Umum Royal Prima",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit umum swasta",
+        "alamat": "Jl. Ayahanda No. 68A, Sei Putih Tengah, Medan Petisah",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110241475",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.654222,
+          3.598275
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Universitas Sumatera Utara",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit umum milik Universitas Sumatera Utara",
+        "alamat": "Jl. Dr. Mansyur No. 66, Merdeka, Medan Baru",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110241495",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.65766,
+          3.568303
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Rumah Sakit Advent Medan",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit umum swasta",
+        "alamat": "Jl. Gatot Subroto Km 4, Sei Sikambing D, Medan Petisah",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q12509062",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.649845,
+          3.589543
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Bhayangkara Medan",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit Kepolisian (Polri)",
+        "alamat": "Jl. K.H. Wahid Hasyim No. 1, Merdeka, Medan Baru",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110241477",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.657697,
+          3.574492
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Umum Madani",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit umum",
+        "alamat": "Jl. Arief Rahman Hakim No. 168, Sukaramai I, Medan Area",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110241494",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.703221,
+          3.575195
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Umum Mitra Sejati",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit umum",
+        "alamat": "Jl. Jenderal Besar A.H. Nasution No. 7, Pangkalan Masyhur, Medan Johor",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110240055",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.67994,
+          3.541164
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Umum Sundari",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit umum di sisi barat kota",
+        "alamat": "Jl. T.B. Simatupang, Lalang, Medan Sunggal",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110239701",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.609474,
+          3.595941
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "RS Ibu dan Anak Artha Mahinrus",
+        "kategori": "kes",
+        "keterangan": "Rumah sakit ibu dan anak",
+        "alamat": "Jl. Rakyat No. 178, Tegal Rejo, Medan Perjuangan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q110240897",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.69113,
+          3.616611
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Politeknik Negeri Medan",
+        "kategori": "pend",
+        "keterangan": "Perguruan tinggi vokasi negeri",
+        "alamat": "Jl. Almamater No. 1, Kampus USU, Medan Baru",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q12506031",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.655806,
+          3.56296
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Universitas Muhammadiyah Sumatera Utara",
+        "kategori": "pend",
+        "keterangan": "Perguruan tinggi swasta",
+        "alamat": "Jl. Kapt. Mukhtar Basri No. 3, Glugur Darat II, Medan Timur",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q19744816",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.67584,
+          3.614388
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Universitas Medan Area",
+        "kategori": "pend",
+        "keterangan": "Perguruan tinggi swasta, kampus utama",
+        "alamat": "Jl. Kolam No. 1, Medan Estate, Percut Sei Tuan",
+        "kab_kota": "Kabupaten Deli Serdang",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q12523376",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.718016,
+          3.601201
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Universitas HKBP Nommensen",
+        "kategori": "pend",
+        "keterangan": "Perguruan tinggi swasta",
+        "alamat": "Jl. Dr. Sutomo No. 4-A, Medan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q5629974",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.68125,
+          3.596472
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Taman Gajah Mada",
+        "kategori": "ruang",
+        "keterangan": "Taman kota seluas sekitar 7,8 ha",
+        "alamat": "Jl. Gajah Mada No. 35, Babura, Medan Baru",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q135898780",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.658868,
+          3.584238
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Lapangan Gajah Mada",
+        "kategori": "ruang",
+        "keterangan": "Lapangan dan ruang terbuka publik seluas 7.200 m²",
+        "alamat": "Jl. Gunung Krakatau, Pulo Brayan, Medan Timur",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q136648600",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.681316,
+          3.624213
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Taman Griya Martubung",
+        "kategori": "ruang",
+        "keterangan": "Taman dan ruang terbuka hijau di Medan utara",
+        "alamat": "Jl. Tempirai Raya, Kelurahan Besar, Medan Labuhan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q137582982",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.686569,
+          3.695113
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Alun-alun Warna-Warna Martubung",
+        "kategori": "ruang",
+        "keterangan": "Alun-alun publik di Medan utara",
+        "alamat": "Jl. Jaring Raya No. 13, Kelurahan Besar, Medan Labuhan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q137594893",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.694253,
+          3.692027
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Stadion Teladan",
+        "kategori": "ruang",
+        "keterangan": "Stadion olahraga kota",
+        "alamat": "Teladan Barat, Medan Kota",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q4200664",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.695556,
+          3.564722
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Terminal Terpadu Pinang Baris",
+        "kategori": "trans",
+        "keterangan": "Terminal bus tipe A untuk arah barat kota",
+        "alamat": "Jl. T.B. Simatupang, Lalang, Medan Sunggal",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q19748933",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.610167,
+          3.588969
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Stasiun Pulu Brayan",
+        "kategori": "trans",
+        "keterangan": "Stasiun kereta, dilayani komuter Sri Lelawangsa",
+        "alamat": "Pulo Brayan Bengkel, Medan Timur",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q1921892",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.6706,
+          3.63167
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Stasiun Belawan",
+        "kategori": "trans",
+        "keterangan": "Stasiun kereta di kawasan pelabuhan utara Medan",
+        "alamat": "Jl. Stasiun, Belawan II, Medan Belawan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q2925025",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.6817,
+          3.77806
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Masjid Raya Al-Mashun",
+        "kategori": "budaya",
+        "keterangan": "Masjid bersejarah dan cagar budaya",
+        "alamat": "Jl. Sisingamangaraja No. 15, Aur, Medan Maimun",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q12497331",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.687321,
+          3.575111
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Museum Negeri Sumatera Utara",
+        "kategori": "budaya",
+        "keterangan": "Museum provinsi Sumatera Utara",
+        "alamat": "Jl. H.M. Joni No. 51, Teladan Barat, Medan Kota",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q12499672",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.696306,
+          3.568139
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Gereja Katedral Medan",
+        "kategori": "budaya",
+        "keterangan": "Gereja katedral Katolik",
+        "alamat": "Jl. Pemuda No. 1, Medan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q16951164",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.681344,
+          3.584207
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Graha Maria Annai Velangkanni",
+        "kategori": "budaya",
+        "keterangan": "Gereja Katolik bergaya India-Mughal, dibuka 2005",
+        "alamat": "Jl. Sakura III, Taman Sakura Indah, Medan Tuntungan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q4349197",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.608646,
+          3.548065
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Museum Situs Kota Cina",
+        "kategori": "budaya",
+        "keterangan": "Museum situs arkeologi Kota Cina",
+        "alamat": "Jl. Kota Cina, Paya Pasir, Medan Marelan",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q19748034",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.656755,
+          3.723243
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "nama": "Museum Uang Sumatra",
+        "kategori": "budaya",
+        "keterangan": "Museum numismatik di Gedung Juang '45",
+        "alamat": "Jl. Pemuda No. 17, Medan Maimun",
+        "kab_kota": "Kota Medan",
+        "sumber_koordinat": "Wikidata",
+        "url_sumber": "https://www.wikidata.org/wiki/Q64681279",
+        "tanggal_akses": "2026-12-08"
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          98.68236,
+          3.5819
         ]
       }
     }
